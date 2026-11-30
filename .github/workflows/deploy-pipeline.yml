@@ -202,9 +202,22 @@ jobs:
           echo "Environment: Production"
           echo "Deploy time: $(date -u)"
 
+      - name: Prepare PaaS storage
+        run: |
+          sudo mkdir -p /var/sadew-paas
+          sudo chown -R "$USER":"$(id -gn)" /var/sadew-paas
+
       - name: Deploy to production
         env:
           PORT: 3000
+          PAAS_ENABLED: 'true'
+          PAAS_PORT: 3000
+          PAAS_PANEL_PORT: 3001
+          PAAS_ROOT: /var/sadew-paas
+          PAAS_DOMAIN: vps.sadew.cfd
+          PAAS_PUBLIC_URL: https://vps.sadew.cfd
+          PAAS_COOKIE_SECURE: 'true'
+          GH_PAT: ${{ secrets.GH_PAT }}
           MONGO_URI: ${{ secrets.MONGO_URI }}
           JWT_SECRET: ${{ secrets.JWT_SECRET }}
           ADMIN_USER: ${{ secrets.ADMIN_USER }}

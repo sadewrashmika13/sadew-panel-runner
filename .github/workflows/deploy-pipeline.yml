@@ -19,7 +19,7 @@ on:
 
 concurrency:
   group: deploy-pipeline-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
 
@@ -218,11 +218,12 @@ jobs:
 
           npm install -g concurrently
 
-          concurrently \
+          # 330m වලින් gracefully stop වෙලා Schedule next cycle step එකට යනවා
+          timeout 330m concurrently \
             --names "panel,cloudflared" \
             --prefix-colors "blue,magenta" \
             "npm start" \
-            "cloudflared tunnel run --token $CF_TUNNEL_TOKEN"
+            "cloudflared tunnel run --token $CF_TUNNEL_TOKEN" || true
 
       # Layer 2: job ඉවර වෙද්දි duplicate check කරලා restart
       - name: Schedule next cycle
@@ -238,7 +239,7 @@ jobs:
             | python3 -c "import sys,json; print(json.load(sys.stdin)['total_count'])")
 
           if [ "$QUEUED" -eq "0" ]; then
-            sleep $((RANDOM % 180 + 60))
+            sleep $((RANDOM % 30 + 10))
             curl -s -X POST \
               -H "Authorization: token $GH_PAT" \
               -H "Accept: application/vnd.github.v3+json" \
